@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phubet Laorchairangsi — Architectural, Hospitality &amp; Food Photographer</title>
+<meta name="description" content="Phubet Laorchairangsi (onedayasurfer) — architectural, interior, lifestyle, food, aerial and underwater photographer based in Thailand. Luxury hospitality across Thailand and the Maldives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600;800&family=Noto+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">ONEDAY<em>asurfer</em></a>
+  <nav>
+    <a href="#work" data-i18n="nav.work">Portfolio</a>
+    <a href="#about" data-i18n="nav.about">About</a>
+    <a href="#experience" data-i18n="nav.exp">Experience</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
+    <button class="lang" id="langBtn" aria-label="Switch language">TH</button>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-media ph" data-hero></div>
+    <div class="hero-text">
+      <p class="eyebrow" data-i18n="hero.eyebrow">Architectural · Hospitality · Food</p>
+      <h1>Phubet<br><em>Laorchairangsi</em></h1>
+      <p class="sub" data-i18n="hero.sub">Photographer — capturing the harmony between architecture, landscape and light.</p>
+      <a class="cta" href="#work" data-i18n="hero.cta">View portfolio</a>
+    </div>
+    <span class="scroll">scroll</span>
+  </section>
+
+  <section class="intro">
+    <p class="quote" data-i18n="intro.quote">“Capturing the harmony between architecture, landscape, and natural surroundings.”</p>
+  </section>
+
+  <section id="work" class="work">
+    <div class="section-head">
+      <h2><span data-i18n="work.title1">Selected</span> <em data-i18n="work.title2">Work</em></h2>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div id="projects"></div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="about-img ph" data-portrait></div>
+    <div class="about-text">
+      <p class="eyebrow" data-i18n="about.eyebrow">About</p>
+      <h2>Phubet <em>Laorchairangsi</em></h2>
+      <p data-i18n="about.p1">A native of Chiang Mai, Phubet began his career in Northern Thailand before expanding his practice to Bangkok. He has built an extensive portfolio in hospitality across Khao Lak, Phuket, and other key destinations in Southern Thailand.</p>
+      <p data-i18n="about.p2">His expertise encompasses architectural, interior, and lifestyle photography, as well as food and fine-dining imagery. He is particularly skilled in aerial and underwater cinematography.</p>
+      <p data-i18n="about.p3">Phubet is also involved in commercial film and advertising, and has collaborated with Canon as an invited specialist for photography workshops. His recent international experience includes luxury hospitality assignments in the Maldives.</p>
+    </div>
+  </section>
+
+  <section id="experience" class="exp">
+    <div class="section-head"><h2><span data-i18n="exp.t1">Work</span> <em data-i18n="exp.t2">Experience</em></h2></div>
+    <div class="exp-grid">
+      <article><span>01</span><h3 data-i18n="exp.a.t">Architecture &amp; Interior</h3><p data-i18n="exp.a.d">Lines, design and identity of each property — rooms, public spaces and details.</p></article>
+      <article><span>02</span><h3 data-i18n="exp.b.t">Lifestyle &amp; Moments</h3><p data-i18n="exp.b.d">Calm, private, understated-luxury moments for branding, marketing and editorial.</p></article>
+      <article><span>03</span><h3 data-i18n="exp.c.t">Food &amp; Beverage</h3><p data-i18n="exp.c.d">From casual dining to Michelin-recognized restaurants — natural or controlled light, tailored to each cuisine.</p></article>
+      <article><span>04</span><h3 data-i18n="exp.d.t">Aerial &amp; Underwater</h3><p data-i18n="exp.d.d">Drone imagery showing location and the relationship between resort and island; underwater cinematography.</p></article>
+      <article><span>05</span><h3 data-i18n="exp.e.t">Commercial Film &amp; Advertising</h3><p data-i18n="exp.e.d">Commercial film and advertising; invited Canon workshop specialist.</p></article>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <p class="eyebrow" data-i18n="contact.eyebrow">Get in touch</p>
+    <h2>Let’s create <em>together</em></h2>
+    <div class="contact-list">
+      <a href="mailto:onedayasurfer@gmail.com"><small>Email</small>onedayasurfer@gmail.com</a>
+      <a href="tel:+66817559143"><small>Tel</small>+66 81 755 9143</a>
+      <a href="https://instagram.com/onedayasurfer" target="_blank" rel="noopener"><small>Instagram</small>@onedayasurfer</a>
+    </div>
+    <footer>© <span id="yr"></span> Phubet Laorchairangsi. All rights reserved.</footer>
+  </section>
+</main>
+
+<div class="lightbox" id="lb" hidden>
+  <button class="lb-close" aria-label="Close">×</button>
+  <button class="lb-prev" aria-label="Previous">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-next" aria-label="Next">›</button>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
