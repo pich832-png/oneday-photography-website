@@ -1,6 +1,6 @@
 # Photo library
 
-Put photos in a folder per project, matching `folder` in `js/data.js`, e.g.
+Photos can be referenced as `drive:<fileId>` (Drive file shared with link) or local files. For local, put photos in a folder per project, matching `folder` in `js/data.js`, e.g.
 
     images/ritz-carlton-maldives/01.jpg
     images/food/aulis-phuket/01.jpg

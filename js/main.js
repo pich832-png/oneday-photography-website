@@ -3,7 +3,13 @@
   let lang = localStorage.getItem('lang') || 'en', filter = 'all';
   const $ = (s, r=document) => r.querySelector(s);
 
-  function imgPath(p, f){ return 'images/' + p.folder + '/' + f; }
+  const PATTERN = ['big','t','','','w','t','','','w','',''];
+  // "drive:<fileId>" → Google Drive thumbnail (file must be shared "anyone with the link"); otherwise local path
+  function src(p, f, w){
+    if (f.startsWith('drive:')) return 'https://drive.google.com/thumbnail?id=' + f.slice(6) + '&sz=w' + (w||1400);
+    if (/^(https?:|images\/)/.test(f)) return f;
+    return 'images/' + p.folder + '/' + f;
+  }
 
   function render(){
     document.documentElement.lang = lang;
@@ -15,13 +21,12 @@
     $('#filters').innerHTML = S.categories.map(c =>
       `<button class="chip${c.id===filter?' on':''}" data-f="${c.id}">${c[lang]}</button>`).join('');
     // projects
-    $('#projects').innerHTML = S.projects.map(p => {
-      const photos = p.photos.length ? p.photos : [[null,'big'],[null,'t'],[null,''],[null,'w'],[null,''],[null,'']];
-      const tiles = photos.map(ph => {
-        const [f, cls] = Array.isArray(ph) ? ph : [ph, ''];
-        return f
-          ? `<div class="tile ${cls||''}" data-src="${imgPath(p,f)}" data-cap="${p.title.replace(/<[^>]+>/g,'')}"><img loading="lazy" src="${imgPath(p,f)}" alt="${p.title.replace(/<[^>]+>/g,'')}"></div>`
-          : `<div class="tile empty ${cls||''}">Photo coming soon</div>`;
+    $('#projects').innerHTML = S.projects.filter(p => p.photos.length).map(p => {
+      const name = p.title.replace(/<[^>]+>/g,'');
+      const tiles = p.photos.map((ph, i) => {
+        const [f, c] = Array.isArray(ph) ? ph : [ph, null];
+        const cls = c !== null ? c : PATTERN[i % PATTERN.length];
+        return `<div class="tile ${cls}" data-src="${src(p,f,2400)}" data-cap="${name}"><img loading="lazy" referrerpolicy="no-referrer" src="${src(p,f,1200)}" alt="${name}"></div>`;
       }).join('');
       const hide = filter !== 'all' && !p.cat.includes(filter);
       return `<article class="project reveal${p.cat.includes('food')?' food':''}" ${hide?'hidden':''}>
@@ -31,8 +36,9 @@
     }).join('');
     observe();
     // hero / portrait
-    if (S.hero) $('[data-hero]').innerHTML = `<img src="${S.hero}" alt="">`;
-    if (S.portrait) $('[data-portrait]').innerHTML = `<img src="${S.portrait}" alt="Phubet Laorchairangsi">`;
+    const fake = {folder:''};
+    if (S.hero) $('[data-hero]').innerHTML = `<img referrerpolicy="no-referrer" src="${src(fake,S.hero,2400)}" alt="">`;
+    if (S.portrait) $('[data-portrait]').innerHTML = `<img referrerpolicy="no-referrer" src="${src(fake,S.portrait,1400)}" alt="Phubet Laorchairangsi">`;
   }
 
   /* reveal on scroll */
