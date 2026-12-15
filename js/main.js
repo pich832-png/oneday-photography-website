@@ -20,9 +20,7 @@
   let heroTimer;
   function renderHero(){
     const box = $('[data-hero]');
-    const list = (S.heroes && S.heroes.length)
-      ? S.heroes.map(byRef).filter(Boolean).map(r => src(r.p, r.f, 2400))
-      : (S.hero ? [src({folder:''}, S.hero, 2400)] : []);
+    const list = (S.heroSlides || []).map(f => src({folder:''}, f, 2400));
     if (!list.length) return;
     box.innerHTML = list.map((u,i) => `<img class="${i?'':'on'}" referrerpolicy="no-referrer" src="${u}" alt="">`).join('');
     clearInterval(heroTimer);
@@ -33,7 +31,7 @@
   function interlude(key){
     const x = S.interludes && S.interludes[key]; if (!x || filter !== 'all') return '';
     let img = '';
-    if (x.image){ const r = byRef(x.image);
+    if (x.image){ const r = {p:{folder:'',title:'Hero'}, f:x.image};
       if (r) img = `<div class="tile wide-feature" data-src="${src(r.p,r.f,2400)}" data-cap="${strip(r.p.title)}"><img loading="lazy" referrerpolicy="no-referrer" src="${src(r.p,r.f,1800)}" alt="${strip(r.p.title)}"></div>`; }
     return `<section class="interlude reveal"><p class="eyebrow">${x.kicker}</p><h3>${x.title}</h3><p>${x.text}</p>${img}</section>`;
   }
