@@ -11,6 +11,36 @@
     return 'images/' + p.folder + '/' + f;
   }
 
+  function byRef(ref){
+    const [pid, idx] = ref.split(':'); const p = S.projects.find(x => x.id === pid);
+    if (!p) return null; const ph = p.photos[+idx]; if (!ph) return null;
+    return { p, f: Array.isArray(ph) ? ph[0] : ph };
+  }
+  function renderDirections(){
+    $('#directions').innerHTML = S.directions.map(d => {
+      const tiles = d.photos.map(item => {
+        const [ref, cls] = Array.isArray(item) ? item : [item, ''];
+        const r = byRef(ref); if (!r) return '';
+        const name = r.p.title.replace(/<[^>]+>/g,'');
+        return `<div class="tile ${cls}" data-src="${src(r.p,r.f,2400)}" data-cap="${name}"><img loading="lazy" referrerpolicy="no-referrer" src="${src(r.p,r.f,1400)}" alt="${name}"></div>`;
+      }).join('');
+      return `<article class="project direction reveal">
+        <div class="p-head"><h3><span class="dn">${d.n}</span>${d.title[lang]}</h3>
+        <div class="p-meta">${d.lead[lang]}</div></div><div class="mosaic">${tiles}</div></article>`;
+    }).join('');
+  }
+  let heroTimer;
+  function renderHero(){
+    const box = $('[data-hero]');
+    const refs = (S.heroes && S.heroes.length) ? S.heroes : null;
+    if (!refs && !S.hero) return;
+    const list = refs ? refs.map(byRef).filter(Boolean).map(r => src(r.p, r.f, 2400)) : [src({folder:''}, S.hero, 2400)];
+    box.innerHTML = list.map((u,i) => `<img class="${i?'':'on'}" referrerpolicy="no-referrer" src="${u}" alt="">`).join('');
+    clearInterval(heroTimer);
+    if (list.length > 1){ let k = 0; const imgs = box.querySelectorAll('img');
+      heroTimer = setInterval(() => { imgs[k].classList.remove('on'); k = (k+1)%imgs.length; imgs[k].classList.add('on'); }, 6500); }
+  }
+
   function render(){
     document.documentElement.lang = lang;
     $('#langBtn').textContent = lang === 'en' ? 'TH' : 'EN';
@@ -34,10 +64,11 @@
           <div class="p-meta"><b>${p.place}</b>${p[lang]}</div></div>
         <div class="mosaic">${tiles}</div></article>`;
     }).join('');
+    renderDirections();
     observe();
     // hero / portrait
     const fake = {folder:''};
-    if (S.hero) $('[data-hero]').innerHTML = `<img referrerpolicy="no-referrer" src="${src(fake,S.hero,2400)}" alt="">`;
+    renderHero();
     if (S.portrait) $('[data-portrait]').innerHTML = `<img referrerpolicy="no-referrer" src="${src(fake,S.portrait,1400)}" alt="Phubet Laorchairangsi">`;
   }
 
@@ -55,7 +86,7 @@
   let items = [], idx = 0;
   const lb = $('#lb');
   function show(i){ idx = (i+items.length)%items.length; $('#lbImg').src = items[idx].dataset.src; $('#lbCap').textContent = items[idx].dataset.cap; }
-  $('#projects').addEventListener('click', e => {
+  document.addEventListener('click', e => {
     const t = e.target.closest('.tile[data-src]'); if(!t) return;
     items = [...t.parentElement.querySelectorAll('.tile[data-src]')];
     lb.hidden = false; show(items.indexOf(t));
