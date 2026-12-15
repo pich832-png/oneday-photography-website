@@ -5,7 +5,6 @@
   const strip = t => t.replace(/<[^>]+>/g, '');
 
   // "drive:<fileId>" → Google Drive thumbnail (file must be shared "anyone with the link"); otherwise local path
-  const PATTERN = ['big','t','','','w','t','','','w','',''];
   function src(p, f, w){
     if (f.startsWith('drive:')) return 'https://drive.google.com/thumbnail?id=' + f.slice(6) + '&sz=w' + (w||1400);
     if (/^(https?:|images\/)/.test(f)) return f;
@@ -40,8 +39,7 @@
     const name = strip(p.title);
     const tiles = p.photos.map((ph, i) => {
       const [f, c] = Array.isArray(ph) ? ph : [ph, null];
-      const cls = c !== null ? c : PATTERN[i % PATTERN.length];
-      return `<div class="tile ${cls}" data-src="${src(p,f,2400)}" data-cap="${name}"><img loading="lazy" referrerpolicy="no-referrer" src="${src(p,f,1200)}" alt="${name}"></div>`;
+      return `<div class="tile" data-src="${src(p,f,2400)}" data-cap="${name}"><img loading="lazy" referrerpolicy="no-referrer" src="${src(p,f,1200)}" alt="${name}"></div>`;
     }).join('');
     const hide = filter !== 'all' && !p.cat.includes(filter);
     const kicker = p.kicker ? `<p class="kicker">${p.kicker}</p>` : '';
@@ -53,12 +51,56 @@
       <div class="mosaic">${tiles}</div></article>`;
   }
 
+  /* Justified gallery: every photo keeps its own aspect ratio (no cropping).
+     Rows are filled to the container width; row height adapts. */
+  const GAP = 10;
+  function ratioOf(tile){
+    const img = tile.querySelector('img'); const key = img.getAttribute('src');
+    const s = (window.SIZES||{})[key];
+    if (s) return s[0]/s[1];
+    if (img.naturalWidth) return img.naturalWidth/img.naturalHeight;
+    return 1.5;
+  }
+  function layout(box){
+    const tiles = [...box.querySelectorAll('.tile')];
+    if (!tiles.length) return;
+    const W = box.clientWidth; if (!W) return;
+    const target = W < 560 ? 190 : W < 900 ? 260 : 340;
+    tiles.forEach(t => box.appendChild(t));
+    box.querySelectorAll('.row').forEach(r => r.remove());
+    let row = [], sum = 0;
+    const flush = last => {
+      if (!row.length) return;
+      const gaps = GAP*(row.length-1);
+      const h = (W - gaps)/sum;
+      const div = document.createElement('div'); div.className = 'row';
+      const full = !last || h <= target*1.15;   // last row stays at target height unless nearly full
+      const hh = full ? h : target;
+      div.style.height = hh + 'px';
+      row.forEach(({t,r}) => { t.style.width = (r*hh) + 'px'; t.style.height = hh + 'px'; div.appendChild(t); });
+      box.appendChild(div); row = []; sum = 0;
+    };
+    tiles.forEach(t => {
+      const r = ratioOf(t); row.push({t,r}); sum += r;
+      if (sum*target + GAP*(row.length-1) >= W) flush(false);
+    });
+    flush(true);
+  }
+  function layoutAll(){ document.querySelectorAll('.mosaic').forEach(layout); }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layoutAll, 120); });
+  function watchImages(){
+    document.querySelectorAll('.mosaic img').forEach(img => {
+      if (!(window.SIZES||{})[img.getAttribute('src')] && !img.complete) img.addEventListener('load', () => layout(img.closest('.mosaic')), {once:true});
+    });
+  }
+
   function render(){
     $('#filters').innerHTML = S.categories.map(c =>
       `<button class="chip${c.id===filter?' on':''}" data-f="${c.id}">${c.en}</button>`).join('');
     $('#projects').innerHTML = interlude('start') +
       S.projects.filter(p => p.photos.length).map(p => interlude(p.id) + projectHTML(p)).join('');
     observe();
+    layoutAll(); watchImages();
     renderHero();
     if (S.portrait) $('[data-portrait]').innerHTML = `<img referrerpolicy="no-referrer" src="${src({folder:''},S.portrait,1400)}" alt="Phubet Laorchairangsi">`;
     if (S.clients) $('#clients').textContent = S.clients;
